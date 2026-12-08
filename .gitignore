@@ -16,3 +16,6 @@ report/*.pptx
 __pycache__/
 .DS_Store
 kaggle.json
+live_demo/.venv/
+live_demo/submission/
+live_demo/demo_raw/
