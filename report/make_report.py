@@ -201,7 +201,7 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
          "Distillation from a large teacher (e.g. YOLO11x fine-tuned on this data).",
      ]),
      Paragraph("6. Code", H2),
-     Paragraph("GitHub: <b>[repository link]</b>. Training (Kaggle notebooks 05-06 and the cluster scripts in hpc/), "
+     Paragraph("GitHub: <b>https://github.com/BernieLai2001/wildfire-yolo-hackathon</b>. Training (Kaggle notebooks 05-06 and the cluster scripts in hpc/), "
                "ONNX INT8 export (hpc/export.py), inference (submission/predict.py) and a README with the steps to "
                "reproduce the final model. The dataset is not included.", P)]
 doc.build(s)
