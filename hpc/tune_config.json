@@ -1,0 +1,23 @@
+{
+  "comment": "Experiment 3 (notebook 04's training tests) on the cluster. Every variant trains on the same 5% subset of the organizer training images and is validated on the same 3000 organizer validation images. 'base' is retrained here as the reference, so all comparisons are made on this cluster with the same data.",
+  "n_classes": 3,
+  "train_fraction": 0.05,
+  "val_n": 3000,
+  "seed": 0,
+  "model": "yolo11n.pt",
+  "epochs": 20,
+  "batch": 32,
+  "param_budget": 5.5e6,
+  "wide_init": "yolo11s.pt",
+  "noise_points": 0.21,
+  "imgsz_check": [640, 800, 960],
+  "variants": {
+    "base":       {"imgsz": 640},
+    "wide":       {"imgsz": 640, "wide": true},
+    "img960":     {"imgsz": 960, "batch": 16},
+    "aug_base":   {"imgsz": 640, "epochs": 40},
+    "aug_flipud": {"imgsz": 640, "epochs": 40, "hyp": {"flipud": 0.5}},
+    "aug_scale":  {"imgsz": 640, "epochs": 40, "hyp": {"scale": 0.7}}
+  },
+  "compare": {"wide": "base", "img960": "base", "aug_flipud": "aug_base", "aug_scale": "aug_base"}
+}

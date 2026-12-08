@@ -1,0 +1,7 @@
+# Data preparation
+pillow>=10
+numpy>=1.24
+imagehash>=4.3
+tqdm>=4.66
+# Training
+ultralytics>=8.3

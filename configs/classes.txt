@@ -1,0 +1,6 @@
+# The single class definition for the whole project: the N-th non-comment line = class id N (starting from 0).
+# Once the organizers' data arrives, reorder this to match the organizers' class order, then re-run every script in scripts/ from 00 onward.
+# Use lowercase names; the scripts match these against class names in VOC annotations.
+fire
+smoke
+ground vehicle

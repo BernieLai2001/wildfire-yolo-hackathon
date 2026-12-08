@@ -1,0 +1,28 @@
+{
+  "kaggle_user": "kaiyuanlai",
+  "kaggle_datasets": [
+    "wildfire-organizer-small-part1",
+    "wildfire-organizer-small-part2",
+    "wildfire-organizer-small-part3",
+    "wildfire-organizer-small-part4"
+  ],
+  "run_name": "full",
+  "n_classes": 5,
+  "model": "yolo11n.pt",
+  "wide_width": null,
+  "wide_init": "yolo11s.pt",
+  "imgsz": 640,
+  "epochs": 8,
+  "batch": 32,
+  "hyp": {
+    "warmup_epochs": 0.5,
+    "close_mosaic": 2
+  },
+  "train_fraction": 0.8,
+  "train_on_val": false,
+  "val_subset": 3000,
+  "jpeg_quality": 90,
+  "extra_train_dirs": [],
+  "job_limit_hours": 16.5,
+  "final_margin_hours": 0.4
+}

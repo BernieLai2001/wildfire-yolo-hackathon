@@ -1,0 +1,49 @@
+{
+ "comment": "Numbers used by make_report.py and make_deck.js. INT8 = the submission's own predict.py on 3,000 held-out organizer validation images at original resolution, COCO mAP50-95 (pycocotools), like the server.",
+ "final": {
+  "name": "kft_fresh",
+  "fp32": 38.9,
+  "int8": 37.59,
+  "fire": 30.58,
+  "smoke": 40.33,
+  "vehicle": 41.84,
+  "onnx_bytes": 3079071,
+  "submission_bytes": 3085463,
+  "ms": 144,
+  "params": 2597537,
+  "server": 0.4108,
+  "check200": 0.4185
+ },
+ "server": [
+  [
+   "base (5% subset, 20 ep)",
+   0.3748
+  ],
+  [
+   "kaggle (20%, 12 ep)",
+   0.3923
+  ]
+ ],
+ "stages": [
+  [
+   "base\n5% subset, 20 ep",
+   34.82,
+   34.08
+  ],
+  [
+   "+ 20% of train\n12 ep (Kaggle)",
+   37.27,
+   35.59
+  ],
+  [
+   "+ 15% unseen\n12 ep (Kaggle)",
+   38.38,
+   37.2
+  ],
+  [
+   "+ 200k unseen\n5 ep (cluster)",
+   38.9,
+   37.59
+  ]
+ ]
+}

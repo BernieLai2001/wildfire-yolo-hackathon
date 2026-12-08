@@ -1,0 +1,18 @@
+# data, weights and run outputs stay out of the repository
+*.pt
+*.onnx
+*.zip
+*.jpg
+*.png
+!report/figures/*.png
+data/
+raw/
+runs/
+hpc/logs/
+hpc/starting_kit/
+report/demo/
+report/*.pptx
+.venv/
+__pycache__/
+.DS_Store
+kaggle.json
