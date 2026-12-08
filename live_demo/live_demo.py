@@ -47,11 +47,12 @@ def draw(bgr, det, banner):
         col = COLORS.get(d["label"], (200, 200, 200))
         cv2.rectangle(out, (b[0], b[1]), (b[2], b[3]), col, t)
         txt = f"{d['label']} {d['score']:.2f}"
-        fs, th_ = 0.5 * t, max(1, t // 2)
+        fs, th_ = 0.4 * t, max(1, t // 2)
         (tw, th), _ = cv2.getTextSize(txt, cv2.FONT_HERSHEY_SIMPLEX, fs, th_)
-        y0 = b[1] if b[1] - th - 6 >= 0 else b[1] + th + 6     # label inside the box if it would leave the image
-        cv2.rectangle(out, (b[0], y0 - th - 6), (b[0] + tw + 4, y0), col, -1)
-        cv2.putText(out, txt, (b[0] + 2, y0 - 4), cv2.FONT_HERSHEY_SIMPLEX, fs, (255, 255, 255), th_, cv2.LINE_AA)
+        y0 = b[1] if b[1] - th - 6 >= 0 else b[1] + th + 6     # label inside the box if it would leave the top
+        x0 = max(0, min(b[0], out.shape[1] - tw - 4))           # shifted left if it would leave the right edge
+        cv2.rectangle(out, (x0, y0 - th - 6), (x0 + tw + 4, y0), col, -1)
+        cv2.putText(out, txt, (x0 + 2, y0 - 4), cv2.FONT_HERSHEY_SIMPLEX, fs, (255, 255, 255), th_, cv2.LINE_AA)
     s = min(1.0, MAX_W / out.shape[1], MAX_H / out.shape[0])
     if s < 1:
         out = cv2.resize(out, (int(out.shape[1] * s), int(out.shape[0] * s)), interpolation=cv2.INTER_AREA)
