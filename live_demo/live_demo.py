@@ -55,8 +55,15 @@ def draw(bgr, det, banner):
     s = min(1.0, MAX_W / out.shape[1], MAX_H / out.shape[0])
     if s < 1:
         out = cv2.resize(out, (int(out.shape[1] * s), int(out.shape[0] * s)), interpolation=cv2.INTER_AREA)
-    bar = np.full((34, out.shape[1], 3), 30, np.uint8)
-    cv2.putText(bar, banner, (10, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1, cv2.LINE_AA)
+    lines = banner.split("  |  ", 1)       # line 1: image name; line 2: what was found and how long it took
+    fs = 0.55
+    for ln in lines:                       # shrink the text until every line fits the image width
+        while fs > 0.3 and cv2.getTextSize(ln, cv2.FONT_HERSHEY_SIMPLEX, fs, 1)[0][0] > out.shape[1] - 16:
+            fs -= 0.05
+    step = int(30 * fs / 0.55)
+    bar = np.full((step * len(lines) + 8, out.shape[1], 3), 30, np.uint8)
+    for j, ln in enumerate(lines):
+        cv2.putText(bar, ln, (8, step * (j + 1) - 4), cv2.FONT_HERSHEY_SIMPLEX, fs, (255, 255, 255), 1, cv2.LINE_AA)
     return np.vstack([bar, out])
 
 
