@@ -228,6 +228,9 @@ next.forEach(([h, t], i) => {
   s.addText(t, { x: 3.7, y, w: 5.8, h: 0.55, fontSize: 14, color: HEX.pale, valign: "middle", margin: 0, isTextBox: true });
 });
 
+s.addText("Code: github.com/BernieLai2001/wildfire-yolo-hackathon", { x: 0.6, y: 5.1, w: 8.8, h: 0.3, fontSize: 12,
+          color: HEX.amber, margin: 0, isTextBox: true, hyperlink: { url: "https://github.com/BernieLai2001/wildfire-yolo-hackathon" } });
+
 (async () => {
   const out = path.join(HERE, "Wildfire_Presentation.pptx");
   await pres.writeFile({ fileName: out });
