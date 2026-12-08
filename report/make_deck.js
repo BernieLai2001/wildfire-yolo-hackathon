@@ -214,7 +214,7 @@ if (picks.length) {
 s = pres.addSlide({ masterName: "DARK", sectionTitle: "Demo" });
 s.addText("What we would try next", { x: 0.6, y: 0.4, w: 8.8, h: 0.6, fontSize: 28, bold: true, color: HEX.white, margin: 0,
                                        isTextBox: true });
-const next = [["More data", "Use the ~150k training images still unused, and train longer"],
+const next = [["One full run", "All 596k images, one schedule, 20-30 epochs (we did ~5 epochs' worth in stages)"],
               ["Bigger model", "A wider YOLO11 (5.46 M params) still fits 6 MB as INT8"],
               ["Smaller INT8 drop", "Recover ~1.3 points: better calibration or quantization-aware training"],
               ["Small objects", "Multi-scale training for distant vehicles, without hurting smoke"],

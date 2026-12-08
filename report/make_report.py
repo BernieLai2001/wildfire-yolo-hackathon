@@ -192,7 +192,11 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
            [1.9 * inch, 5.0 * inch]),
      Paragraph("5. What we would try next", H2),
      bullets([
-         "Use the rest of the training set (about 150k images still unused) and train longer at full scale.",
+         "One continuous run on the full training set. Our stages added up to about 3.1 M image views (about 5 full "
+        "epochs), with short, low learning-rate fine-tunes after the first stage. A single run on all 596k images with "
+        "one cosine schedule for 20-30 epochs (35-50 GPU hours on a P100) should do better; we expect a few points, "
+        "but we have not tested it. Staging was the right choice for our compute budget: at equal compute, new images "
+        "gave more than repeated ones.",
          "Spend the unused size budget: the wider YOLO11 (5.46 M parameters) still fits 6 MB as INT8.",
          "Recover the INT8 drop (about 1.3 points): Percentile/entropy calibration on fewer images, per-layer sensitivity "
          "analysis, or quantization-aware training.",
