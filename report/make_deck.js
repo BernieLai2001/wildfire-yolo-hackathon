@@ -231,6 +231,80 @@ next.forEach(([h, t], i) => {
 s.addText("Code: github.com/BernieLai2001/wildfire-yolo-hackathon", { x: 0.6, y: 5.1, w: 8.8, h: 0.3, fontSize: 12,
           color: HEX.amber, margin: 0, isTextBox: true, hyperlink: { url: "https://github.com/BernieLai2001/wildfire-yolo-hackathon" } });
 
+// ---------- Appendix (backup slides for questions)
+pres.addSection({ title: "Appendix" });
+const HA = (t) => ({ text: t, options: { bold: true, color: HEX.white, fill: { color: HEX.dark } } });
+const tableOpt = (y, colW) => ({ x: 0.5, y, w: colW.reduce((a, b) => a + b, 0), colW, fontSize: 11, color: HEX.ink,
+                                 border: { type: "solid", pt: 0.5, color: HEX.grid }, valign: "middle", margin: 0.05 });
+
+// A1. Scoring and INT8
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+title(s, "Backup: how we score, and how INT8 is made", "Our local score reproduces the server's: same code path, same metric");
+const steps = [
+  ["Local scoring", [
+    "Fixed random 3,000 val images (seed 0), never trained on, at original resolution",
+    "Run the submission's own predict.py: letterbox to 640, decode, per-class NMS (IoU 0.7), conf 0.001, top 100 boxes",
+    "COCO mAP50-95 with pycocotools, the same metric as the leaderboard",
+    "Checked against check_submission.py: identical numbers"]],
+  ["INT8 conversion", [
+    "Export FP32 ONNX; cut the box decode out of the graph (done in NumPy instead)",
+    "Static quantization (QDQ, per-channel, signed 8-bit), MinMax calibration on 300 train images",
+    "Final head convs: weight-only INT8, which keeps box precision",
+    "Score the INT8 file with the same pipeline as above"]],
+];
+steps.forEach(([h, items], i) => {
+  const x = 0.5 + i * 4.6;
+  card(s, x, 1.4, 4.4, 2.75);
+  s.addText(h, { x: x + 0.2, y: 1.5, w: 4.0, h: 0.35, fontSize: 15, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
+  bullets(s, items, { x: x + 0.15, y: 1.9, w: 4.1, h: 2.2, fontSize: 11, paraSpaceAfter: 4 });
+});
+stat(s, 0.5, 4.2, 2.8, F.fp32.toFixed(2) + " → " + F.int8.toFixed(2), "FP32 → INT8 mAP50-95 (final model)");
+stat(s, 3.6, 4.2, 2.8, (F.onnx_bytes / 1e6).toFixed(2) + " MB", "INT8 ONNX file (limit 6.29 MB)", HEX.smoke);
+stat(s, 6.7, 4.2, 2.8, F.ms + " ms", "per image on CPU", HEX.smoke);
+
+// A2. Ablation design
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+title(s, "Backup: factorial ablation design", "2 class settings × 3 external-data settings, 5% subset, 20 epochs each");
+s.addTable([
+  [HA("Training classes"), HA("No external data"), HA("+ external, vehicle pseudo-labels"), HA("+ external, vehicle images dropped")],
+  [{ text: "3 (scored classes)", options: { bold: true } }, "A: 33.41  (seed repeat 33.62)", "33.33", "33.18"],
+  [{ text: "5 (all labels)", options: { bold: true } }, "B: 33.60", { text: "not run", options: { color: HEX.muted, italic: true } },
+   { text: "not run", options: { color: HEX.muted, italic: true } }],
+], { ...tableOpt(1.45, [2.0, 2.4, 2.3, 2.3]), rowH: 0.45 });
+bullets(s, [
+  [{ text: "Noise first: ", options: { bold: true } }, "the same run with a new seed moved by 0.21; we only trust gaps above 1 point"],
+  [{ text: "Result: ", options: { bold: true } }, "every cell lies within 0.45 of A, so no factor matters at this scale"],
+  [{ text: "Decision: ", options: { bold: true } }, "keep 3 classes and organizer data only; spend the remaining GPU time on more images"],
+  [{ text: "Why 5 of 7 runs: ", options: { bold: true } }, "once the first row showed no effect, the last two cells could not change the decision"],
+], { x: 0.5, y: 3.0, w: 9.0, h: 2.1, fontSize: 13 });
+
+// A3. Compute budget
+s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
+title(s, "Backup: why not one run on the full dataset", "Full train set = 595,905 images; time, not ideas, was the limit");
+s.addTable([
+  [HA("Platform"), HA("GPU speed"), HA("One full epoch"), HA("Limit we hit")],
+  ["Colab", "T4, ~2 it/s", "~2.6 h", "session disconnects"],
+  ["Explorer cluster", "P100, ~3.1 it/s", "~1.7 h", "2 GPU jobs; slow storage at night"],
+  ["Kaggle", "T4, ~4.5 it/s", "~1.2 h", "12 h session; 4 CPUs"],
+], { ...tableOpt(1.4, [1.6, 1.5, 1.4, 2.4]), rowH: 0.36 });
+bullets(s, [
+  [{ text: "Resizing: ", options: { bold: true } }, "4 Kaggle CPUs at 13 img/s need > 12 h for all images, longer than one session"],
+  [{ text: "Storage: ", options: { bold: true } }, "at night shared /scratch read 10-40 files/s, so a label scan took hours and the job was cancelled"],
+  [{ text: "So we staged it: ", options: { bold: true } }, "each round adds unseen images to the best model"],
+], { x: 0.5, y: 3.0, w: 6.4, h: 2.1, fontSize: 12 });
+const used = [["20% of train", "119k"], ["Experiments", "30k"], ["Unseen round 1", "201k"], ["Unseen round 2", "100k"]];
+card(s, 7.2, 1.4, 2.3, 3.7);
+s.addText("Images used", { x: 7.35, y: 1.5, w: 2.0, h: 0.3, fontSize: 12, bold: true, color: HEX.muted, margin: 0, isTextBox: true });
+used.forEach(([a, b], i) => {
+  const y = 1.85 + i * 0.42;
+  s.addText(a, { x: 7.35, y, w: 1.3, h: 0.35, fontSize: 11, color: HEX.ink, margin: 0, valign: "middle", isTextBox: true });
+  s.addText(b, { x: 8.55, y, w: 0.8, h: 0.35, fontSize: 13, bold: true, color: HEX.ink, align: "right", margin: 0,
+                 valign: "middle", isTextBox: true });
+});
+s.addText("~75%", { x: 7.35, y: 3.6, w: 2.0, h: 0.6, fontSize: 32, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
+s.addText("of train (~450k of 596k); ~150k left for a next round", { x: 7.35, y: 4.2, w: 2.0, h: 0.8, fontSize: 11,
+          color: HEX.muted, margin: 0, valign: "top", isTextBox: true });
+
 (async () => {
   const out = path.join(HERE, "Wildfire_Presentation.pptx");
   await pres.writeFile({ fileName: out });
