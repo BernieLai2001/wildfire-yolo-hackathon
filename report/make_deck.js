@@ -20,14 +20,14 @@ const HEX = { ink: "1F2933", muted: "6B7280", ember: "C2410C", smoke: "64748B", 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.title = "Wildfire Detection Hackathon";
-pres.author = "Kaiyuan Lai";
+pres.author = "Kaiyuan Lai, Maneesha";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 
 pres.defineSlideMaster({
   title: "CONTENT",
   background: { color: HEX.white },
-  objects: [{ text: { text: "Wildfire Detection Hackathon  |  Kaiyuan Lai",
+  objects: [{ text: { text: "Wildfire Detection Hackathon  |  Kaiyuan Lai & Maneesha",
                       options: { x: 0.5, y: 5.25, w: 6, h: 0.25, fontSize: 9, color: HEX.muted, isTextBox: true } } }],
   slideNumber: { x: 9.0, y: 5.25, w: 0.5, h: 0.25, fontSize: 9, color: HEX.muted, align: "right" },
   placeholders: [],
@@ -72,7 +72,7 @@ s.addText("A 5 MB YOLO11n detector for fire, smoke and ground vehicles", { x: 0.
 s.addText([{ text: F.server.toFixed(4), options: { fontSize: 44, bold: true, color: HEX.amber } },
            { text: "   leaderboard mAP50-95 (public test set)", options: { fontSize: 16, color: HEX.pale } }],
           { x: 0.6, y: 3.2, w: 8.8, h: 0.8, margin: 0, isTextBox: true });
-s.addText("Kaiyuan Lai  ·  Northeastern University × Bayes Studio  ·  December 2026",
+s.addText("Kaiyuan Lai & Maneesha  ·  Northeastern University × Bayes Studio  ·  December 2026",
           { x: 0.6, y: 4.7, w: 8.8, h: 0.35, fontSize: 12, color: HEX.pale, margin: 0, isTextBox: true });
 
 // ---------- 1. Approach

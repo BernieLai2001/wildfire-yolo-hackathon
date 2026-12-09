@@ -95,9 +95,9 @@ def table(rows, widths, bold_last=False):
 server = "; ".join(f"{n}: {s:.4f}" for n, s in R["server"])
 doc = SimpleDocTemplate(f"{HERE}/Wildfire_Report.pdf", pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
                         topMargin=0.65 * inch, bottomMargin=0.65 * inch, title="Wildfire Detection Hackathon - Report",
-                        author="Kaiyuan Lai")
+                        author="Kaiyuan Lai, Maneesha")
 s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
-     Paragraph("Kaiyuan Lai &middot; Northeastern University &times; Bayes Studio &middot; December 2026", SUB),
+     Paragraph("Kaiyuan Lai and Maneesha &middot; Northeastern University &times; Bayes Studio &middot; December 2026", SUB),
      Paragraph(f"<b>Result.</b> A YOLO11n detector (2.6 M parameters, ONNX with FP16 weights, {F['onnx_bytes'] / 1e6:.2f} MB) "
                f"reaches <b>{F['sub']:.2f} mAP50-95</b> on 3,000 held-out organizer validation images, scored like the "
                f"server, and <b>{F['server']:.4f} on the leaderboard</b> (public test set; earlier submissions: {server}). "
@@ -146,7 +146,7 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
             ["kaggle06: + 15% unseen images, 12 ep (Kaggle)", "38.38", "37.20", ""],
             ["k_fresh: kaggle + 200k unseen, 5 ep, lr0 0.005", "38.85", "37.33", ""],
             ["kft2 / kft2b: kft_fresh + 100k unseen, 2 ep, lr0 0.002 / 0.001", "36.91 / 38.03", "36.39 / 36.99", "worse"],
-            ["wide YOLO11 (5.46 M params, teammate, Kaggle)", "38.37", "37.74", "+0.15 (noise); INT8 drop only 0.6"],
+            ["wide YOLO11 (5.46 M params, trained by Maneesha on Kaggle)", "38.37", "37.74", "+0.15 (noise); INT8 drop only 0.6"],
             ["kft_fresh: + 200k unseen, 5 ep, lr0 0.002", "38.90", "37.59", "INT8 submitted: server 0.4108"],
             [f"<b>kfthA: kft_fresh + 142k unseen, 10 ep, lr0 0.002, H200 (final)</b>", f"<b>{F['fp32']:.2f}</b>",
              f"{F['int8']:.2f}", f"<b>FP16 {F['sub']:.2f} submitted: server {F['server']:.4f}</b>"]],
