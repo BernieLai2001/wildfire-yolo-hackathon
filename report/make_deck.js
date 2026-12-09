@@ -105,7 +105,7 @@ bullets(s, [
   [{ text: "Augmentation: ", options: { bold: true } }, "Ultralytics defaults (mosaic, HSV, flip, scale); fine-tunes use SGD lr 0.002, no warm-up"],
 ], { x: 0.5, y: 1.4, w: 4.6, h: 3.7, fontSize: 13 });
 const subsets = [["20% of train", "119k images", "Kaggle, 12 ep"], ["Experiment subset", "30k images", "cluster, 15 ep"],
-                 ["Unseen round 1", "200k images", "cluster, 5 ep"], ["Unseen round 2", "100k images", "cluster, 2 ep"]];
+                 ["Unseen round 1", "200k images", "cluster, 5 ep"], ["Rounds 2-3 (not kept)", "142k images", "no gain"]];
 s.addText("Training images per stage (no image used twice)", { x: 5.4, y: 1.4, w: 4.1, h: 0.3, fontSize: 12, bold: true,
                                                                color: HEX.muted, margin: 0, isTextBox: true });
 subsets.forEach(([a, b, c], i) => {
@@ -292,7 +292,7 @@ bullets(s, [
   [{ text: "Storage: ", options: { bold: true } }, "at night shared /scratch read 10-40 files/s, so a label scan took hours and the job was cancelled"],
   [{ text: "So we staged it: ", options: { bold: true } }, "each round adds unseen images to the best model"],
 ], { x: 0.5, y: 3.0, w: 6.4, h: 2.1, fontSize: 12 });
-const used = [["20% of train", "119k"], ["Experiments", "30k"], ["Unseen round 1", "201k"], ["Unseen round 2", "100k"]];
+const used = [["20% of train", "119k"], ["Experiments", "30k"], ["Unseen round 1", "201k"], ["Rounds 2-3*", "142k"]];
 card(s, 7.2, 1.4, 2.3, 3.7);
 s.addText("Images used", { x: 7.35, y: 1.5, w: 2.0, h: 0.3, fontSize: 12, bold: true, color: HEX.muted, margin: 0, isTextBox: true });
 used.forEach(([a, b], i) => {
@@ -301,8 +301,8 @@ used.forEach(([a, b], i) => {
   s.addText(b, { x: 8.55, y, w: 0.8, h: 0.35, fontSize: 13, bold: true, color: HEX.ink, align: "right", margin: 0,
                  valign: "middle", isTextBox: true });
 });
-s.addText("~75%", { x: 7.35, y: 3.6, w: 2.0, h: 0.6, fontSize: 32, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
-s.addText("of train (~450k of 596k); ~150k left for a next round", { x: 7.35, y: 4.2, w: 2.0, h: 0.8, fontSize: 11,
+s.addText("~83%", { x: 7.35, y: 3.6, w: 2.0, h: 0.6, fontSize: 32, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
+s.addText("of train (~490k of 596k). *Not in the final model", { x: 7.35, y: 4.2, w: 2.0, h: 0.8, fontSize: 11,
           color: HEX.muted, margin: 0, valign: "top", isTextBox: true });
 
 (async () => {

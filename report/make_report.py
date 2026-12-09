@@ -116,7 +116,8 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
          "Every exported model is scored with the submission's own <i>predict.py</i> on the original-resolution images and "
          "pycocotools, like the server; this matched the starting kit's check_submission.py exactly.",
          "<b>Training subsets</b> are random and disjoint between stages (by file name): 20% of train (119k) on Kaggle, "
-         "the 5% experiment subset (30k), then 200k and 100k further unseen images on the cluster.",
+         "the 5% experiment subset (30k), then 200k unseen images on the cluster (the final model). Two later rounds "
+         "on 100k and 42k more unseen images did not improve it (Section 3).",
          "<b>External data tested and removed</b>: D-Fire and FASDD (CV/UAV/RS). A perceptual-hash check found 60% / 56% / 25% / "
          "2% of them already in the organizer data; 71.6k images were new. They have no vehicle labels, so two variants "
          "were tested: drop images with vehicles, or add YOLO11x pseudo-labels. Neither helped (section 3).",
@@ -146,6 +147,8 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
             ["kaggle re-trained on the 30k subset, 15 ep", "36.34*", "-", "peaked at ep 13"],
             ["kaggle06: + 15% unseen images, 12 ep (Kaggle)", "38.38", "37.20", ""],
             ["k_fresh: kaggle + 200k unseen, 5 ep, lr0 0.005", "38.85", "37.33", ""],
+            ["kft2 / kft2b: kft_fresh + 100k unseen, 2 ep, lr0 0.002 / 0.001", "36.91 / 38.03", "36.39 / 36.99", "worse"],
+            ["wide YOLO11 (5.46 M params, teammate, Kaggle)", "38.37", "37.74", "+0.15 (noise); INT8 drop only 0.6"],
             [f"<b>kft_fresh: + 200k unseen, 5 ep, lr0 0.002 (final)</b>", f"<b>{F['fp32']:.2f}</b>", f"<b>{F['int8']:.2f}</b>",
              f"check_submission {F['check200']:.4f}"]],
            [3.25 * inch, 1.0 * inch, 1.0 * inch, 1.65 * inch], bold_last=True),
@@ -167,6 +170,10 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
      ]),
      Paragraph("<b>Did not work</b>", P),
      bullets([
+         "<b>Short extra fine-tunes</b>: 2 more epochs on 100k unseen images lowered FP32 by 0.9 (lr0 0.001) and 2.0 "
+         "(lr0 0.002). Each fine-tune restarts at a high learning rate with fresh optimizer momentum, and 2 epochs are too "
+         "few to anneal again; the larger learning rate lost more. With 4 epochs (H200), validation rose every epoch back to "
+         "the level of the final model, but not above it within the time left.",
          "<b>External data</b>: most of it duplicates the organizer data, the rest comes from other domains, and "
          "pseudo-labelled vehicles are noisy; the hidden test set is closest to the organizer data.",
          "<b>Larger input at inference</b> (chart below): the model was trained at 640 px. Upscaling helps small vehicles "
