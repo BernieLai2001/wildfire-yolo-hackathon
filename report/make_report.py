@@ -172,8 +172,10 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
      bullets([
          "<b>Short extra fine-tunes</b>: 2 more epochs on 100k unseen images lowered FP32 by 0.9 (lr0 0.001) and 2.0 "
          "(lr0 0.002). Each fine-tune restarts at a high learning rate with fresh optimizer momentum, and 2 epochs are too "
-         "few to anneal again; the larger learning rate lost more. With 4 epochs (H200), validation rose every epoch back to "
-         "the level of the final model, but not above it within the time left.",
+         "few to anneal again; the larger learning rate lost more. Re-run from the final model on the same 142k images "
+         "for 10 epochs (H200, about 3 minutes per epoch), validation rose to 38.78 / 38.74 (lr0 0.002 / 0.001) against "
+         "38.03 for the final model (Ultralytics metric, same 3,000 images): +0.75, confirming the cause. It finished too "
+         "late to export and submit.",
          "<b>External data</b>: most of it duplicates the organizer data, the rest comes from other domains, and "
          "pseudo-labelled vehicles are noisy; the hidden test set is closest to the organizer data.",
          "<b>Larger input at inference</b> (chart below): the model was trained at 640 px. Upscaling helps small vehicles "
