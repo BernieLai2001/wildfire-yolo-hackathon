@@ -2,7 +2,7 @@
 learning rate and no warm-up, so the trained weights are refined rather than disturbed. The original best.pt is not
 touched: both are scored by export.py, which keeps the better one. Run through finetune.sbatch.
 
-    python finetune.py [epochs] [hours] [src=best.pt] [data=data.yaml] [name=run_name] [lr0=0.002]
+    python finetune.py [epochs] [hours] [src=best.pt] [data=data.yaml] [name=run_name] [lr0=0.002] [lrf=0.1] [cos=0/1] [patience=100] [close_mosaic=1]
 defaults: 3 epochs, stop after 4 hours at the latest, the main model on the 40% kept back"""
 import json, os, sys
 from common import CFG, DATA_ROOT, RUNS, CPUS, SESSION_START, load_libs
@@ -32,7 +32,7 @@ else:
     model = YOLO(SRC)
     add_session_callbacks(model, RUN_DIR, HOURS, 0.25)
     model.train(data=DATA, epochs=EPOCHS, imgsz=int(OPT.get("imgsz", CFG["imgsz"])), batch=CFG["batch"], project=RUNS, name=NAME, exist_ok=True,
-                optimizer="SGD", lr0=LR0, lrf=0.1, momentum=0.937, warmup_epochs=0, warmup_bias_lr=0.0, close_mosaic=1,
+                optimizer="SGD", lr0=LR0, lrf=float(OPT.get("lrf", 0.1)), momentum=0.937, warmup_epochs=0, warmup_bias_lr=0.0, close_mosaic=int(OPT.get("close_mosaic", 1)), patience=int(OPT.get("patience", 100)), cos_lr=OPT.get("cos", "0") == "1",
                 plots=False, deterministic=False, seed=0, workers=CPUS, device=0)
 done = epochs_done(RUN_DIR)
 print(f"Fine-tuning: {done} of {EPOCHS} epochs done. Model: {RUN_DIR}/weights/best.pt")
