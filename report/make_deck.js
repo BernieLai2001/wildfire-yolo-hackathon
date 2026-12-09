@@ -89,8 +89,8 @@ cols.forEach(([h, t], i) => {
   s.addText(h, { x: x + 0.2, y: 1.58, w: 2.45, h: 0.35, fontSize: 16, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
   s.addText(t, { x: x + 0.2, y: 1.95, w: 2.45, h: 1.4, fontSize: 12, color: HEX.ink, margin: 0, valign: "top", isTextBox: true });
 });
-stat(s, 0.5, 3.7, 2.85, F.int8.toFixed(2), "INT8 mAP50-95 on validation (FP32 " + F.fp32.toFixed(2) + ")");
-stat(s, 3.55, 3.7, 2.85, F.server.toFixed(4), "leaderboard (from 0.3748 at the first submission)");
+stat(s, 0.5, 3.7, 2.85, F.int8.toFixed(2), "INT8 mAP50-95 (%) on our 3,000 validation images (FP32 " + F.fp32.toFixed(2) + ")");
+stat(s, 3.55, 3.7, 2.85, F.server.toFixed(4), "mAP50-95 on the hidden test set (leaderboard; first submission 0.3748)");
 stat(s, 6.6, 3.7, 2.85, (F.submission_bytes / 1e6).toFixed(2) + " MB", "whole submission, 100% INT8 weights");
 
 // ---------- 2. Data handling
