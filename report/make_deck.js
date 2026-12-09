@@ -67,7 +67,7 @@ pres.addSection({ title: "Overview" });
 let s = pres.addSlide({ masterName: "DARK", sectionTitle: "Overview" });
 s.addText("Wildfire Detection Hackathon", { x: 0.6, y: 1.3, w: 8.8, h: 0.8, fontSize: 40, bold: true, color: HEX.white,
                                             margin: 0, isTextBox: true });
-s.addText("A 3 MB INT8 YOLO detector for fire, smoke and ground vehicles", { x: 0.6, y: 2.1, w: 8.8, h: 0.5, fontSize: 18,
+s.addText("A 5 MB YOLO11n detector for fire, smoke and ground vehicles", { x: 0.6, y: 2.1, w: 8.8, h: 0.5, fontSize: 18,
                                             color: HEX.pale, margin: 0, isTextBox: true });
 s.addText([{ text: F.server.toFixed(4), options: { fontSize: 44, bold: true, color: HEX.amber } },
            { text: "   leaderboard mAP50-95 (public test set)", options: { fontSize: 16, color: HEX.pale } }],
@@ -80,7 +80,7 @@ s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Overview" });
 title(s, "Our approach in one slide", "Keep the model small; spend the compute on more distinct training images");
 const cols = [
   ["Problem", "Detect fire, smoke and ground vehicles. Ranked by COCO mAP50-95 on a hidden test set; all files < 6.29 MB; CPU inference."],
-  ["Strategy", "YOLO11n as ONNX with INT8 weights. Every training stage adds images the model has never seen. Each idea is kept only if it beats the measured noise (1 point)."],
+  ["Strategy", "YOLO11n as ONNX (INT8, finally FP16 weights). Every training stage adds images the model has never seen. Each idea is kept only if it beats the measured noise (1 point)."],
   ["Checking", "3,000 held-out validation images, scored with our own predict.py and pycocotools, exactly as the server does."],
 ];
 cols.forEach(([h, t], i) => {
@@ -89,9 +89,9 @@ cols.forEach(([h, t], i) => {
   s.addText(h, { x: x + 0.2, y: 1.58, w: 2.45, h: 0.35, fontSize: 16, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
   s.addText(t, { x: x + 0.2, y: 1.95, w: 2.45, h: 1.4, fontSize: 12, color: HEX.ink, margin: 0, valign: "top", isTextBox: true });
 });
-stat(s, 0.5, 3.7, 2.85, F.int8.toFixed(2), "INT8 mAP50-95 (%) on our 3,000 validation images (FP32 " + F.fp32.toFixed(2) + ")");
+stat(s, 0.5, 3.7, 2.85, F.sub.toFixed(2), "FP16 mAP50-95 (%) on our 3,000 validation images");
 stat(s, 3.55, 3.7, 2.85, F.server.toFixed(4), "mAP50-95 on the hidden test set (leaderboard; first submission 0.3748)");
-stat(s, 6.6, 3.7, 2.85, (F.submission_bytes / 1e6).toFixed(2) + " MB", "whole submission, 100% INT8 weights");
+stat(s, 6.6, 3.7, 2.85, (F.submission_bytes / 1e6).toFixed(2) + " MB", "whole submission, FP16 weights (limit 6.29 MB)");
 
 // ---------- 2. Data handling
 pres.addSection({ title: "Method" });
@@ -105,12 +105,12 @@ bullets(s, [
   [{ text: "Augmentation: ", options: { bold: true } }, "Ultralytics defaults (mosaic, HSV, flip, scale); fine-tunes use SGD lr 0.002, no warm-up"],
 ], { x: 0.5, y: 1.4, w: 4.6, h: 3.7, fontSize: 13 });
 const subsets = [["20% of train", "119k images", "Kaggle, 12 ep"], ["Experiment subset", "30k images", "cluster, 15 ep"],
-                 ["Unseen round 1", "200k images", "cluster, 5 ep"], ["Rounds 2-3 (not kept)", "142k images", "no gain"]];
+                 ["Unseen round 1", "200k images", "cluster, 5 ep"], ["Unseen rounds 2-3", "142k images", "H200, 10 ep (final)"]];
 s.addText("Training images per stage (no image used twice)", { x: 5.4, y: 1.4, w: 4.1, h: 0.3, fontSize: 12, bold: true,
                                                                color: HEX.muted, margin: 0, isTextBox: true });
 subsets.forEach(([a, b, c], i) => {
   const y = 1.8 + i * 0.82;
-  card(s, 5.4, y, 4.1, 0.68, i === 2 ? "FFEDD5" : HEX.light);
+  card(s, 5.4, y, 4.1, 0.68, i === 3 ? "FFEDD5" : HEX.light);
   s.addText(a, { x: 5.6, y: y + 0.08, w: 1.9, h: 0.25, fontSize: 13, bold: true, color: HEX.ink, margin: 0, isTextBox: true });
   s.addText(c, { x: 5.6, y: y + 0.36, w: 1.9, h: 0.25, fontSize: 11, color: HEX.muted, margin: 0, isTextBox: true });
   s.addText(b, { x: 7.5, y: y + 0.12, w: 1.85, h: 0.45, fontSize: 18, bold: true, color: HEX.ember, align: "right", margin: 0,
@@ -131,6 +131,7 @@ const rows = [
   ["Inference at 800 / 960 px", "INT8", "35.08 / 31.34", "worse"],
   ["Flip at test time / 800 calibration images", "INT8", "35.78 / 35.70", "noise"],
   ["Fine-tune on 15% / 200k unseen images", "INT8", "37.20 / 37.59", "+1.6 / +2.0"],
+  ["+ 142k unseen, 10 ep (H200); FP16 not INT8", "FP16", F.sub.toFixed(2), "server 0.4357"],
 ];
 s.addTable(rows, { x: 0.5, y: 1.4, w: 9.0, colW: [3.6, 1.5, 1.9, 2.0], fontSize: 12, color: HEX.ink, rowH: 0.36,
                    border: { type: "solid", pt: 0.5, color: HEX.grid }, fill: { color: HEX.white }, valign: "middle" });
@@ -141,16 +142,16 @@ s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Results" });
 title(s, "What worked: more distinct images", "Each stage adds images the model has never seen");
 s.addChart(pres.charts.BAR, [
   { name: "FP32", labels: R.stages.map((x) => x[0].replace("\n", " ")), values: R.stages.map((x) => x[1]) },
-  { name: "INT8", labels: R.stages.map((x) => x[0].replace("\n", " ")), values: R.stages.map((x) => x[2]) },
+  { name: "Submitted format (INT8; FP16 last)", labels: R.stages.map((x) => x[0].replace("\n", " ")), values: R.stages.map((x) => x[2]) },
 ], { x: 0.4, y: 1.35, w: 6.2, h: 3.75, barDir: "col", barGapWidthPct: 60, chartColors: [HEX.pale, HEX.ember],
-     valAxisMinVal: 30, valAxisMaxVal: 40, valAxisMajorUnit: 2, showValue: true, dataLabelPosition: "outEnd",
+     valAxisMinVal: 30, valAxisMaxVal: 42, valAxisMajorUnit: 2, showValue: true, dataLabelPosition: "outEnd",
      dataLabelFormatCode: "0.00", dataLabelFontSize: 10, dataLabelColor: HEX.ink, catAxisLabelFontSize: 10,
      valAxisLabelFontSize: 10, catAxisLabelColor: HEX.ink, valAxisLabelColor: HEX.muted,
      valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showLegend: true, legendPos: "t",
      legendFontSize: 10, ...chartText });
-stat(s, 6.9, 1.45, 2.6, "+3.5", "INT8 points from the first model (34.08) to the final one (37.59)");
-stat(s, 6.9, 2.75, 2.6, "+0.036", "on the leaderboard: 0.3748 → 0.3923 → 0.4108");
-s.addText("Also kept: NMS IoU 0.7 (best of 0.5-0.8), weight-only INT8 head, signed INT8 activations",
+stat(s, 6.9, 1.45, 2.6, "+" + (F.sub - 34.08).toFixed(1), "points from the first model (34.08 INT8) to the final one (" + F.sub.toFixed(2) + " FP16)");
+stat(s, 6.9, 2.75, 2.6, "+" + (F.server - 0.3748).toFixed(3), "on the leaderboard: 0.3748 → 0.3923 → 0.4108 → " + F.server.toFixed(4));
+s.addText("Last step: 10 epochs on an H200 (3 min/epoch) so the learning rate could anneal, and FP16 to avoid the INT8 drop",
           { x: 6.9, y: 4.05, w: 2.6, h: 1.0, fontSize: 11, color: HEX.muted, margin: 0, valign: "top", isTextBox: true });
 
 // ---------- 5. What did not work
@@ -172,24 +173,24 @@ fails.forEach(([h, n, t], i) => {
 
 // ---------- 6. Final model
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Results" });
-title(s, "Our final model", "YOLO11n, 3 classes, 640 × 640 input, ONNX with INT8 weights");
+title(s, "Our final model", "YOLO11n, 3 classes, 640 × 640 input, ONNX with FP16 weights");
 const spec = [["Parameters", F.params.toLocaleString("en-US")], ["ONNX file", F.onnx_bytes.toLocaleString("en-US") + " bytes"],
-              ["Before INT8", F.fp32.toFixed(2) + " mAP50-95"], ["After INT8", F.int8.toFixed(2) + " mAP50-95"],
+              ["FP16 (submitted)", F.sub.toFixed(2) + " mAP50-95"], ["INT8 would give", F.int8.toFixed(2) + " mAP50-95"],
               ["Speed", F.ms + " ms / image, 2 CPU threads"], ["Leaderboard", F.server.toFixed(4)]];
 spec.forEach(([k, v], i) => {
   const y = 1.45 + i * 0.6;
   s.addText(k, { x: 0.5, y, w: 1.7, h: 0.45, fontSize: 13, color: HEX.muted, margin: 0, valign: "middle", isTextBox: true });
-  s.addText(v, { x: 2.2, y, w: 2.6, h: 0.45, fontSize: 17, bold: true, color: i === 3 || i === 5 ? HEX.ember : HEX.ink,
+  s.addText(v, { x: 2.2, y, w: 2.6, h: 0.45, fontSize: 17, bold: true, color: i === 2 || i === 5 ? HEX.ember : HEX.ink,
                  margin: 0, valign: "middle", isTextBox: true });
 });
-s.addChart(pres.charts.BAR, [{ name: "INT8 AP50-95", labels: ["Fire", "Smoke", "Ground vehicle"],
+s.addChart(pres.charts.BAR, [{ name: "FP16 AP50-95", labels: ["Fire", "Smoke", "Ground vehicle"],
                                values: [F.fire, F.smoke, F.vehicle] }],
   { x: 5.2, y: 1.35, w: 4.3, h: 3.7, barDir: "col", barGapWidthPct: 50, chartColors: [HEX.ember, HEX.smoke, HEX.veh],
     valAxisMinVal: 0, valAxisMaxVal: 50, valAxisMajorUnit: 10, showValue: true, dataLabelPosition: "outEnd",
     dataLabelFormatCode: "0.0", dataLabelFontSize: 11, dataLabelColor: HEX.ink, catAxisLabelFontSize: 11,
     valAxisLabelFontSize: 10, catAxisLabelColor: HEX.ink, valAxisLabelColor: HEX.muted,
     valGridLine: { color: HEX.grid, size: 0.5 }, catGridLine: { style: "none" }, showLegend: false,
-    showTitle: true, title: "INT8 AP50-95 per class", titleFontSize: 12, titleColor: HEX.muted, ...chartText });
+    showTitle: true, title: "FP16 AP50-95 per class", titleFontSize: 12, titleColor: HEX.muted, ...chartText });
 
 // ---------- 7. Demo
 pres.addSection({ title: "Demo" });
@@ -215,8 +216,8 @@ s = pres.addSlide({ masterName: "DARK", sectionTitle: "Demo" });
 s.addText("What we would try next", { x: 0.6, y: 0.4, w: 8.8, h: 0.6, fontSize: 28, bold: true, color: HEX.white, margin: 0,
                                        isTextBox: true });
 const next = [["One full run", "All 596k images, one schedule, 20-30 epochs (we did ~5 epochs' worth in stages)"],
-              ["Bigger model", "A wider YOLO11 (5.46 M params) still fits 6 MB as INT8"],
-              ["Smaller INT8 drop", "Recover ~1.3 points: better calibration or quantization-aware training"],
+              ["Bigger model", "A wider YOLO11 fits only as INT8 (5.6 MB); it loses just 0.6 to INT8"],
+              ["YOLO26n", "NMS-free, built for CPU/INT8; needs a new export pipeline"],
               ["Small objects", "Multi-scale training for distant vehicles, without hurting smoke"],
               ["Hard cases", "Per-source error analysis: fog, sunset, night; distillation from YOLO11x"]];
 next.forEach(([h, t], i) => {
@@ -239,7 +240,7 @@ const tableOpt = (y, colW) => ({ x: 0.5, y, w: colW.reduce((a, b) => a + b, 0), 
 
 // A1. Scoring and INT8
 s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Appendix" });
-title(s, "Backup: how we score, and how INT8 is made", "Our local score reproduces the server's: same code path, same metric");
+title(s, "Backup: how we score, and how INT8 / FP16 are made", "Our local score reproduces the server's: same code path, same metric");
 const steps = [
   ["Local scoring", [
     "Fixed random 3,000 val images (seed 0), never trained on, at original resolution",
@@ -250,7 +251,7 @@ const steps = [
     "Export FP32 ONNX; cut the box decode out of the graph (done in NumPy instead)",
     "Static quantization (QDQ, per-channel, signed 8-bit), MinMax calibration on 300 train images",
     "Final head convs: weight-only INT8, which keeps box precision",
-    "Score the INT8 file with the same pipeline as above"]],
+    "FP16 (final): weights cast to float16, I/O kept float32; no calibration"]],
 ];
 steps.forEach(([h, items], i) => {
   const x = 0.5 + i * 4.6;
@@ -258,8 +259,8 @@ steps.forEach(([h, items], i) => {
   s.addText(h, { x: x + 0.2, y: 1.5, w: 4.0, h: 0.35, fontSize: 15, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
   bullets(s, items, { x: x + 0.15, y: 1.9, w: 4.1, h: 2.2, fontSize: 11, paraSpaceAfter: 4 });
 });
-stat(s, 0.5, 4.2, 2.8, F.int8.toFixed(2), "INT8 mAP50-95 of the final model (FP32 " + F.fp32.toFixed(2) + ")");
-stat(s, 3.6, 4.2, 2.8, (F.onnx_bytes / 1e6).toFixed(2) + " MB", "INT8 ONNX file (limit 6.29 MB)", HEX.smoke);
+stat(s, 0.5, 4.2, 2.8, F.sub.toFixed(2), "FP16 mAP50-95 of the final model (INT8 " + F.int8.toFixed(2) + ")");
+stat(s, 3.6, 4.2, 2.8, (F.onnx_bytes / 1e6).toFixed(2) + " MB", "FP16 ONNX file (limit 6.29 MB)", HEX.smoke);
 stat(s, 6.7, 4.2, 2.8, F.ms + " ms", "per image on CPU", HEX.smoke);
 
 // A2. Ablation design
@@ -292,7 +293,7 @@ bullets(s, [
   [{ text: "Storage: ", options: { bold: true } }, "at night shared /scratch read 10-40 files/s, so a label scan took hours and the job was cancelled"],
   [{ text: "So we staged it: ", options: { bold: true } }, "each round adds unseen images to the best model"],
 ], { x: 0.5, y: 3.0, w: 6.4, h: 2.1, fontSize: 12 });
-const used = [["20% of train", "119k"], ["Experiments", "30k"], ["Unseen round 1", "201k"], ["Rounds 2-3*", "142k"]];
+const used = [["20% of train", "119k"], ["Experiments", "30k"], ["Unseen round 1", "201k"], ["Unseen 2-3", "142k"]];
 card(s, 7.2, 1.4, 2.3, 3.7);
 s.addText("Images used", { x: 7.35, y: 1.5, w: 2.0, h: 0.3, fontSize: 12, bold: true, color: HEX.muted, margin: 0, isTextBox: true });
 used.forEach(([a, b], i) => {
@@ -302,7 +303,7 @@ used.forEach(([a, b], i) => {
                  valign: "middle", isTextBox: true });
 });
 s.addText("~83%", { x: 7.35, y: 3.6, w: 2.0, h: 0.6, fontSize: 32, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
-s.addText("of train (~490k of 596k). *Not in the final model", { x: 7.35, y: 4.2, w: 2.0, h: 0.8, fontSize: 11,
+s.addText("of train (~490k of 596k); ~100k never used", { x: 7.35, y: 4.2, w: 2.0, h: 0.8, fontSize: 11,
           color: HEX.muted, margin: 0, valign: "top", isTextBox: true });
 
 (async () => {

@@ -1,18 +1,19 @@
 {
- "comment": "Numbers used by make_report.py and make_deck.js. INT8 = the submission's own predict.py on 3,000 held-out organizer validation images at original resolution, COCO mAP50-95 (pycocotools), like the server.",
+ "comment": "Numbers used by make_report.py and make_deck.js. Local scores = the submission's own predict.py on 3,000 held-out organizer validation images at original resolution, COCO mAP50-95 (pycocotools), like the server. sub = score of the submitted format (FP16 for the final model).",
  "final": {
-  "name": "kft_fresh",
-  "fp32": 38.9,
-  "int8": 37.59,
-  "fire": 30.58,
-  "smoke": 40.33,
-  "vehicle": 41.84,
-  "onnx_bytes": 3079071,
-  "submission_bytes": 3085463,
-  "ms": 144,
+  "name": "kfthA",
+  "format": "FP16",
+  "sub": 39.73,
+  "fp32": 39.72,
+  "int8": 38.61,
+  "fire": 31.96,
+  "smoke": 43.9,
+  "vehicle": 43.33,
+  "onnx_bytes": 5279703,
+  "submission_bytes": 5286095,
+  "ms": 72,
   "params": 2597537,
-  "server": 0.4108,
-  "check200": 0.4185
+  "server": 0.4357
  },
  "server": [
   [
@@ -22,6 +23,10 @@
   [
    "kaggle (20%, 12 ep)",
    0.3923
+  ],
+  [
+   "kft_fresh (200k unseen, INT8)",
+   0.4108
   ]
  ],
  "stages": [
@@ -44,6 +49,11 @@
    "+ 200k unseen\n5 ep (cluster)",
    38.9,
    37.59
+  ],
+  [
+   "+ 142k unseen\n10 ep (H200), FP16",
+   39.72,
+   39.73
   ]
  ]
 }

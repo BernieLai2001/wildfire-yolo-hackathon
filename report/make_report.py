@@ -33,12 +33,12 @@ st = R["stages"]
 fig, ax = plt.subplots(figsize=(7.2, 3.0), dpi=200)
 x = range(len(st))
 ax.bar([i - 0.18 for i in x], [s[1] for s in st], 0.36, color="#CBD5E1", label="FP32")
-ax.bar([i + 0.18 for i in x], [s[2] for s in st], 0.36, color=ACCENT, label="INT8 (submitted format)")
+ax.bar([i + 0.18 for i in x], [s[2] for s in st], 0.36, color=ACCENT, label="submitted format (INT8; FP16 for the last)")
 for i, s in enumerate(st):
     ax.text(i + 0.18, s[2] + 0.25, f"{s[2]:.2f}", ha="center", fontsize=9, color=INK)
 ax.set_xticks(list(x))
 ax.set_xticklabels([s[0] for s in st], fontsize=8, color=INK)
-ax.set_ylim(30, 40.5)
+ax.set_ylim(30, 41.5)
 ax.set_ylabel("mAP50-95 (3,000 val images)", fontsize=9, color=MUTED)
 ax.legend(frameon=False, fontsize=8, loc="upper left")
 style(ax)
@@ -93,16 +93,14 @@ def table(rows, widths, bold_last=False):
 
 
 server = "; ".join(f"{n}: {s:.4f}" for n, s in R["server"])
-if F.get("server"):
-    server += f"; final model: {F['server']:.4f}"
 doc = SimpleDocTemplate(f"{HERE}/Wildfire_Report.pdf", pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
                         topMargin=0.65 * inch, bottomMargin=0.65 * inch, title="Wildfire Detection Hackathon - Report",
                         author="Kaiyuan Lai")
 s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
      Paragraph("Kaiyuan Lai &middot; Northeastern University &times; Bayes Studio &middot; December 2026", SUB),
-     Paragraph(f"<b>Result.</b> A YOLO11n detector (2.6 M parameters, ONNX with INT8 weights, {F['onnx_bytes'] / 1e6:.2f} MB) "
-               f"reaches <b>{F['int8']:.2f} mAP50-95 after INT8</b> ({F['fp32']:.2f} before) on 3,000 held-out organizer "
-               f"validation images, scored like the server. Leaderboard (public test set): {server}. "
+     Paragraph(f"<b>Result.</b> A YOLO11n detector (2.6 M parameters, ONNX with FP16 weights, {F['onnx_bytes'] / 1e6:.2f} MB) "
+               f"reaches <b>{F['sub']:.2f} mAP50-95</b> on 3,000 held-out organizer validation images, scored like the "
+               f"server, and <b>{F['server']:.4f} on the leaderboard</b> (public test set; earlier submissions: {server}). "
                "Strategy: keep the model small and spend the compute on <b>more distinct training images</b>, "
                "which gave every real gain; check each idea against a measured noise level before keeping it.", P),
      Paragraph("1. Data handling", H2),
@@ -116,13 +114,13 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
          "Every exported model is scored with the submission's own <i>predict.py</i> on the original-resolution images and "
          "pycocotools, like the server; this matched the starting kit's check_submission.py exactly.",
          "<b>Training subsets</b> are random and disjoint between stages (by file name): 20% of train (119k) on Kaggle, "
-         "the 5% experiment subset (30k), then 200k unseen images on the cluster (the final model). Two later rounds "
-         "on 100k and 42k more unseen images did not improve it (Section 3).",
+         "the 5% experiment subset (30k), 200k unseen images on the cluster, and finally 142k more unseen images "
+         "(10 epochs on an H200) for the final model.",
          "<b>External data tested and removed</b>: D-Fire and FASDD (CV/UAV/RS). A perceptual-hash check found 60% / 56% / 25% / "
          "2% of them already in the organizer data; 71.6k images were new. They have no vehicle labels, so two variants "
          "were tested: drop images with vehicles, or add YOLO11x pseudo-labels. Neither helped (section 3).",
          "<b>Augmentation</b>: Ultralytics defaults (mosaic, HSV jitter, left-right flip 0.5, scale 0.5, translate 0.1), "
-         "mosaic switched off for the last epoch(s). Fine-tuning stages: SGD, lr0 0.002 (final lr 0.0002), no warm-up.",
+         "mosaic switched off for the last epoch(s). Fine-tuning stages: SGD, lr0 0.002 decaying linearly to 0.0002, no warm-up.",
      ]),
      Paragraph("2. What we tried", H2),
      Paragraph("Small-scale screening (YOLO11n, 640 px, 5% subset, 20 epochs, Ultralytics val mAP50-95). Seed noise: a repeat "
@@ -136,7 +134,7 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
             ["A + D-Fire/FASDD, images with vehicles dropped", "33.18", "no gain"],
             ["Wider YOLO11 (width 0.375, 5.46 M params, 5.98 MB INT8)", "-", "stopped after 1 epoch (time)"]],
            [3.6 * inch, 0.9 * inch, 2.4 * inch]), Spacer(1, 6),
-     Paragraph("Full-scale runs and export choices (INT8 = the submitted format, 3,000 val images, server metric):", P), Spacer(1, 3),
+     Paragraph("Full-scale runs and export choices (3,000 val images, server metric):", P), Spacer(1, 3),
      table([["Model / setting", "FP32", "INT8", "Note"],
             ["base: 5% subset, 20 ep (cluster)", "34.82", "34.08", "server 0.3748"],
             ["kaggle: 20% of train, 12 ep (Kaggle T4)", "37.27", "35.59", "server 0.3923"],
@@ -149,8 +147,9 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
             ["k_fresh: kaggle + 200k unseen, 5 ep, lr0 0.005", "38.85", "37.33", ""],
             ["kft2 / kft2b: kft_fresh + 100k unseen, 2 ep, lr0 0.002 / 0.001", "36.91 / 38.03", "36.39 / 36.99", "worse"],
             ["wide YOLO11 (5.46 M params, teammate, Kaggle)", "38.37", "37.74", "+0.15 (noise); INT8 drop only 0.6"],
-            [f"<b>kft_fresh: + 200k unseen, 5 ep, lr0 0.002 (final)</b>", f"<b>{F['fp32']:.2f}</b>", f"<b>{F['int8']:.2f}</b>",
-             f"check_submission {F['check200']:.4f}"]],
+            ["kft_fresh: + 200k unseen, 5 ep, lr0 0.002", "38.90", "37.59", "INT8 submitted: server 0.4108"],
+            [f"<b>kfthA: kft_fresh + 142k unseen, 10 ep, lr0 0.002, H200 (final)</b>", f"<b>{F['fp32']:.2f}</b>",
+             f"{F['int8']:.2f}", f"<b>FP16 {F['sub']:.2f} submitted: server {F['server']:.4f}</b>"]],
            [3.25 * inch, 1.0 * inch, 1.0 * inch, 1.65 * inch], bold_last=True),
      Paragraph("* Ultralytics validation metric on the same 3,000 images (not exported). NMS IoU sweep on base: "
                "0.5 / 0.6 / 0.7 / 0.8 gave 33.77 / 34.03 / 34.08 / 33.65, so 0.7 is used (conf 0.001, top 100 boxes).", SM),
@@ -161,6 +160,10 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
          "<b>More distinct images</b> was the only lever that moved the score by more than the noise: 5% to 20% of train "
          "gave +1.5 INT8 (34.08 to 35.59; server 0.3748 to 0.3923); fine-tuning on unseen images added +1.6 (Kaggle, 15%) "
          "and +2.0 (cluster, 200k) on top. The organizer data mixes many sources, so new images add new scenes.",
+         f"<b>A long enough fine-tune, then FP16 instead of INT8</b> (server 0.4108 to {F['server']:.4f}): 10 epochs on "
+         "142k unseen images let the learning rate anneal (+0.75 on validation, Ultralytics metric), and FP16 weights "
+         f"({F['onnx_bytes'] / 1e6:.2f} MB, under the limit) avoid the INT8 drop ({F['fp32']:.2f} FP32 vs {F['int8']:.2f} INT8). "
+         "With an H200 an epoch took about 3 minutes instead of about 25 on a P100.",
          "<b>Fine-tuning recipe</b>: SGD with a small learning rate (0.002) and no warm-up, starting from the trained "
          "weights. lr0 0.005 from the same start was a little worse (37.33).",
          "<b>Export</b>: the constant box-decoding grid is cut from the ONNX graph (done in predict.py; saves about 0.4 MB "
@@ -174,8 +177,8 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
          "(lr0 0.002). Each fine-tune restarts at a high learning rate with fresh optimizer momentum, and 2 epochs are too "
          "few to anneal again; the larger learning rate lost more. Re-run from the final model on the same 142k images "
          "for 10 epochs (H200, about 3 minutes per epoch), validation rose to 38.78 / 38.74 (lr0 0.002 / 0.001) against "
-         "38.03 for the final model (Ultralytics metric, same 3,000 images): +0.75, confirming the cause. It finished too "
-         "late to export and submit.",
+         "38.03 for kft_fresh (Ultralytics metric, same 3,000 images): +0.75, confirming the cause. That run is the final "
+         "model.",
          "<b>External data</b>: most of it duplicates the organizer data, the rest comes from other domains, and "
          "pseudo-labelled vehicles are noisy; the hidden test set is closest to the organizer data.",
          "<b>Larger input at inference</b> (chart below): the model was trained at 640 px. Upscaling helps small vehicles "
@@ -191,11 +194,14 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
      Paragraph("4. Final model", H2),
      table([["Item", "Value"],
             ["Architecture", "YOLO11n (Ultralytics), COCO-pretrained, 3 classes, 640 x 640 letterbox input"],
-            ["Training", "20% of train, 12 ep (Kaggle) -> 30k subset, 15 ep -> 200k unseen images, 5 ep (cluster, P100)"],
+            ["Training", "20% of train, 12 ep (Kaggle) -> 30k subset, 15 ep -> 200k unseen, 5 ep (P100) -> "
+                         "142k unseen, 10 ep (H200)"],
             ["Parameters", f"{F['params']:,} (fused)"],
-            ["ONNX file", f"{F['onnx_bytes']:,} bytes INT8 weights (submission total {F['submission_bytes']:,} bytes, limit 6,291,456)"],
-            ["mAP50-95, 3,000 val images", f"FP32 {F['fp32']:.2f} -> INT8 {F['int8']:.2f} (drop {F['fp32'] - F['int8']:.2f})"],
-            ["INT8 per class (AP50-95)", f"fire {F['fire']:.2f}, smoke {F['smoke']:.2f}, ground vehicle {F['vehicle']:.2f}"],
+            ["ONNX file", f"{F['onnx_bytes']:,} bytes, FP16 weights, float32 inputs/outputs (submission total "
+                          f"{F['submission_bytes']:,} bytes, limit 6,291,456)"],
+            ["mAP50-95, 3,000 val images", f"FP16 {F['sub']:.2f} (FP32 {F['fp32']:.2f}; INT8 would give {F['int8']:.2f})"],
+            ["Leaderboard", f"{F['server']:.4f} (public test set)"],
+            ["FP16 per class (AP50-95)", f"fire {F['fire']:.2f}, smoke {F['smoke']:.2f}, ground vehicle {F['vehicle']:.2f}"],
             ["Speed", f"{F['ms']} ms per image on 2 CPU threads (cluster CPU)"],
             ["Post-processing", "per-class NMS IoU 0.7, conf 0.001, top 100 detections"]],
            [1.9 * inch, 5.0 * inch]),
@@ -206,16 +212,18 @@ s = [Paragraph("Wildfire Detection Hackathon: Short Report", H1),
         "one cosine schedule for 20-30 epochs (35-50 GPU hours on a P100) should do better; we expect a few points, "
         "but we have not tested it. Staging was the right choice for our compute budget: at equal compute, new images "
         "gave more than repeated ones.",
-         "Spend the unused size budget: the wider YOLO11 (5.46 M parameters) still fits 6 MB as INT8.",
-         "Recover the INT8 drop (about 1.3 points): Percentile/entropy calibration on fewer images, per-layer sensitivity "
-         "analysis, or quantization-aware training.",
+         "A bigger model: FP16 YOLO11n already uses most of the 6 MB, so a wider model needs INT8. The wide YOLO11 "
+         "(5.46 M parameters, 5.6 MB INT8) lost only 0.6 points to INT8 (nano: 1.3), so with more training it should win; "
+         "quantization-aware training could shrink the INT8 drop further.",
+         "Try YOLO26n: NMS-free and built for CPU and INT8 deployment; our export and INT8 pipeline were built around "
+         "YOLO11, so switching was not possible within the hackathon.",
          "Multi-scale training (helps small, distant vehicles without hurting smoke) and per-source error analysis "
          "(fog, sunset, night) to target hard cases.",
          "Distillation from a large teacher (e.g. YOLO11x fine-tuned on this data).",
      ]),
      Paragraph("6. Code", H2),
      Paragraph("GitHub: <b>https://github.com/BernieLai2001/wildfire-yolo-hackathon</b>. Training (Kaggle notebooks 05-06 and the cluster scripts in hpc/), "
-               "ONNX INT8 export (hpc/export.py), inference (submission/predict.py) and a README with the steps to "
+               "ONNX INT8 and FP16 export (hpc/export.py, hpc/fp16_export.py), inference (submission/predict.py) and a README with the steps to "
                "reproduce the final model. The dataset is not included.", P)]
 doc.build(s)
 print("written", f"{HERE}/Wildfire_Report.pdf")

@@ -1,14 +1,14 @@
 # Wildfire Detection Hackathon (Northeastern × Bayes Studio)
 
-A YOLO11n detector for **fire, smoke and ground vehicles**, exported to ONNX with INT8 weights.
+A YOLO11n detector for **fire, smoke and ground vehicles**, exported to ONNX with FP16 weights (earlier submissions: INT8).
 
 | | |
 |---|---|
 | Final model | YOLO11n, 3 classes, 640 × 640 input, 2,597,537 parameters |
-| ONNX file | 3,079,071 bytes (whole submission 3,085,463 bytes; limit 6,291,456) |
-| mAP50-95, 3,000 held-out validation images | 38.90 before INT8, **37.59 after INT8** |
-| Leaderboard (public test set) | **0.4108** |
-| Speed | about 144 ms per image on 2 CPU threads |
+| ONNX file | 5,279,703 bytes, FP16 weights (whole submission 5,286,095 bytes; limit 6,291,456) |
+| mAP50-95, 3,000 held-out validation images | **39.73 FP16** (FP32 39.72; INT8 would give 38.61) |
+| Leaderboard (public test set) | **0.4357** (earlier: 0.3748, 0.3923, 0.4108 with INT8) |
+| Speed | about 72 ms per image on 2 CPU threads (cluster CPU) |
 
 The short report is [report/Wildfire_Report.pdf](report/Wildfire_Report.pdf). The dataset and the trained weights are not part of this repository.
 
@@ -80,7 +80,23 @@ first), which gave 201,008 images.
 Fine-tuning settings (`finetune.py`): SGD, lr0 0.002 decaying to 0.0002, momentum 0.937, no warm-up, mosaic off in
 the last epoch, batch 32, 640 px. Ultralytics keeps the epoch with the best validation mAP as `best.pt`.
 
-### 4. Export and submission
+### 4. Stage 4 on an H200: 142k more unseen images, 10 epochs (final model)
+
+```bash
+sbatch --cpus-per-task=12 --mem=24G fresh_prepare.sbatch ...   # fresh2_prepare.py (100k) and a third round
+                                                               # (fresh3, stopped after 42k images) -> two folders
+# merge both folders into one data.yaml (combo23.yaml), then:
+sbatch -p gpu-short --gres=gpu:h200:1 --time=01:30:00 finetune.sbatch 10 1.0 \
+    src=$HOME/wildfire_runs_hpc/kft_fresh/weights/best.pt data=/scratch/$USER/wildfire/combo23.yaml name=kfthA lr0=0.002
+sbatch fp16_export.sbatch kfthA=$HOME/wildfire_runs_hpc/kfthA/weights/best.pt     # FP16 submission + full score
+```
+
+On an H200 an epoch took about 3 minutes (P100: about 25). Two short fine-tunes (2 epochs) before this had lowered
+the score: with the linear schedule the learning rate never decays enough in 2 epochs. 10 epochs fixed it.
+`fp16_export.py` (the same steps as `export.py`, but the weights are cast to float16 with float32 inputs/outputs)
+writes `~/wildfire_runs_hpc/export_fp16/kfthA/submission.zip`.
+
+### 5. INT8 export (earlier submissions)
 
 ```bash
 sbatch export.sbatch kft_fresh=$HOME/wildfire_runs_hpc/kft_fresh/weights/best.pt@640
