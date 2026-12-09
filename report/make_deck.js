@@ -258,7 +258,7 @@ steps.forEach(([h, items], i) => {
   s.addText(h, { x: x + 0.2, y: 1.5, w: 4.0, h: 0.35, fontSize: 15, bold: true, color: HEX.ember, margin: 0, isTextBox: true });
   bullets(s, items, { x: x + 0.15, y: 1.9, w: 4.1, h: 2.2, fontSize: 11, paraSpaceAfter: 4 });
 });
-stat(s, 0.5, 4.2, 2.8, F.fp32.toFixed(2) + " → " + F.int8.toFixed(2), "FP32 → INT8 mAP50-95 (final model)");
+stat(s, 0.5, 4.2, 2.8, F.int8.toFixed(2), "INT8 mAP50-95 of the final model (FP32 " + F.fp32.toFixed(2) + ")");
 stat(s, 3.6, 4.2, 2.8, (F.onnx_bytes / 1e6).toFixed(2) + " MB", "INT8 ONNX file (limit 6.29 MB)", HEX.smoke);
 stat(s, 6.7, 4.2, 2.8, F.ms + " ms", "per image on CPU", HEX.smoke);
 
